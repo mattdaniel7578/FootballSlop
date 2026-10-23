@@ -213,9 +213,32 @@ def _week_pick_slots(games):
     return slots
 
 
+# The season is scored in three 6-week segments (weeks 1-6, 7-12, 13-18),
+# each its own mini-leaderboard, alongside the full-season "Total".
+SEGMENT_WEEKS = 6
+SEGMENT_COUNT = 3
+
+
+def week_segment(week):
+    # Anything past week 18 (shouldn't happen, but just in case) folds into
+    # the last segment rather than creating a fourth.
+    return min((week - 1) // SEGMENT_WEEKS + 1, SEGMENT_COUNT)
+
+
 @bp.route("/leaderboard")
 @login_required
 def leaderboard():
+    season = current_season()
+    default_segment = str(week_segment(current_week(season))) if season is not None else "total"
+    segment = request.args.get("segment", default_segment)
+    if segment not in {str(n) for n in range(1, SEGMENT_COUNT + 1)} | {"total"}:
+        segment = default_segment
+
+    def in_view(game):
+        if segment == "total":
+            return True
+        return game.season == season and week_segment(game.week) == int(segment)
+
     # Hidden from the leaderboard only — not deleted, so this doesn't touch
     # their account or any picks already recorded for them.
     users = (
@@ -224,6 +247,8 @@ def leaderboard():
 
     games_by_week = defaultdict(list)
     for g in Game.query.order_by(Game.kickoff_at).all():
+        if not in_view(g):
+            continue
         games_by_week[(g.season, g.week)].append(g)
     slots_by_week = {key: _week_pick_slots(gs) for key, gs in games_by_week.items()}
 
@@ -239,6 +264,7 @@ def leaderboard():
             # Never reveal someone else's pick before their game has locked —
             # only what the main Picks page would already show you.
             picks = [p for p in picks if p.game.is_locked()]
+        picks = [p for p in picks if in_view(p.game)]
 
         picked_game_ids = {p.game_id for p in picks}
 
@@ -304,7 +330,9 @@ def leaderboard():
             last_record_key = record_key
         record["position"] = position
 
-    return render_template("leaderboard.html", records=records)
+    return render_template(
+        "leaderboard.html", records=records, segment=segment, segment_count=SEGMENT_COUNT
+    )
 
 
 @bp.route("/lines")

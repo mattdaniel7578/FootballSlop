@@ -4,6 +4,16 @@
 {% block content %}
   <h1>Leaderboard</h1>
 
+  <form method="get" class="week-select">
+    <select name="segment" aria-label="Segment" onchange="this.form.submit()">
+      {% for n in range(1, segment_count + 1) %}
+        <option value="{{ n }}" {% if segment == n|string %}selected{% endif %}>Segment {{ n }}</option>
+      {% endfor %}
+      <option value="total" {% if segment == "total" %}selected{% endif %}>Total</option>
+    </select>
+    <noscript><button type="submit">Go</button></noscript>
+  </form>
+
   {% if not records %}
     <p>No players yet.</p>
   {% else %}
