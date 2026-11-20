@@ -148,7 +148,7 @@ def make_pick(game_id):
         flash("Picks are locked for this game — kickoff has passed.", "error")
         return redirect(url_for("main.index", week=game.week))
 
-    if game.line_snapshot_at is None:
+    if not game.picks_open():
         flash("Picks aren't open for this game yet — its line hasn't snapped.", "error")
         return redirect(url_for("main.index", week=game.week))
 

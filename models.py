@@ -64,6 +64,12 @@ def compute_snap_at(kickoff_et):
     return kickoff_et - timedelta(hours=24)
 
 
+# (season, week) pairs whose picks open before their lines snap. The snap
+# itself still happens on its normal schedule (see compute_snap_at), so a
+# pick made early is graded against whatever the line freezes at then.
+EARLY_PICK_WEEKS = {(2026, 11)}
+
+
 def format_snap_eta(dt):
     """datetime(2026, 9, 11, 14, 0) -> "9/11 2 pm" — compact, no leading
     zeros, minutes only shown when non-zero."""
@@ -135,6 +141,9 @@ class Game(db.Model):
 
     def is_locked(self):
         return self.locked or now_eastern() >= self.kickoff_at
+
+    def picks_open(self):
+        return self.line_snapshot_at is not None or (self.season, self.week) in EARLY_PICK_WEEKS
 
     def spread_display(self, team):
         if team == self.favorite_team:

@@ -23,6 +23,15 @@
     </p>
   {% endif %}
 
+  {% for game in games if not game.line_snapshot_at and not game.is_locked() and game.picks_open() %}
+    {% if loop.first %}
+      <p class="slate-note">
+        Picks are open early this week, but lines stay live until they freeze
+        ({{ compute_snap_at(game.kickoff_at)|snap_eta }} ET) — your pick is graded against the final line.
+      </p>
+    {% endif %}
+  {% endfor %}
+
   {% for group in slate_groups %}
     <section class="slate">
       <h2>{{ slate_labels[group.slate] }}</h2>
@@ -79,7 +88,7 @@
                   <span class="row-indicator"></span>
                 </div>
               </details>
-            {% elif game.line_snapshot_at %}
+            {% elif game.picks_open() %}
               <form method="post" action="{{ url_for('main.make_pick', game_id=game.id) }}" class="pick-row">
                 <span class="row-indicator" aria-hidden="true"></span>
                 <div class="team-col">
