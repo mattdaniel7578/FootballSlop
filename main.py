@@ -84,6 +84,8 @@ def index():
         for slate, games_in_slate in groupby(games, key=lambda g: g.slate)
     ]
 
+    needs_pick_ids = _games_needing_pick(games, my_picks)
+
     pick_breakdowns = {}
     locked_game_ids = [g.id for g in games if g.is_locked()]
     if locked_game_ids:
@@ -133,10 +135,31 @@ def index():
         slate_labels=SLATE_LABELS,
         pick_breakdowns=pick_breakdowns,
         my_picks=my_picks,
+        needs_pick_ids=needs_pick_ids,
         season=season,
         week=week,
         weeks=weeks,
     )
+
+
+def _games_needing_pick(games, my_picks):
+    """Ids of games to flag as still needing a pick: open for picking (lines
+    open, not yet kicked off) and part of a required pick the user hasn't
+    made. Each primetime game is its own required pick; an early/late slate
+    needs exactly one pick across all its games, so its open games are only
+    flagged while the slate has no pick at all."""
+    def is_open(game):
+        return game.picks_open() and not game.is_locked()
+
+    needs = set()
+    for game in games:
+        if game.slate == "primetime" and is_open(game) and game.id not in my_picks:
+            needs.add(game.id)
+    for slate in ("early", "late"):
+        slate_games = [g for g in games if g.slate == slate]
+        if not any(g.id in my_picks for g in slate_games):
+            needs.update(g.id for g in slate_games if is_open(g))
+    return needs
 
 
 @bp.route("/games/<int:game_id>/pick", methods=["POST"])

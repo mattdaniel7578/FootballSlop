@@ -43,9 +43,13 @@
           {% set locked = game.is_locked() %}
           {% set breakdown = pick_breakdowns.get(game.id) if locked else none %}
           {% set current_pick = my_picks.get(game.id) %}
-          <div class="game-card">
+          {% set needs_pick = game.id in needs_pick_ids %}
+          <div class="game-card {{ 'needs-pick' if needs_pick }}">
             <div class="game-info">
-              <span class="kickoff">{{ game.kickoff_at.strftime('%a %I:%M %p') }} ET</span>
+              <span class="kickoff">
+                {% if needs_pick %}<span class="needs-pick-tag">Pick needed</span>{% endif %}
+                {{ game.kickoff_at.strftime('%a %I:%M %p') }} ET
+              </span>
               <span class="location">{{ game.location or "Location TBD" }}</span>
             </div>
 

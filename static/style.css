@@ -6,6 +6,8 @@
   --muted: #6b6b6b;
   --accent: #0b5fff;
   --border: #e2e2e0;
+  --warn: #b35c00;
+  --warn-bg: #fff4e5;
 
   /* Width of the reserved arrow slot at each end of a pick-row, and the
      row's flex gap next to it — shared with .game-info's padding so the
@@ -22,6 +24,8 @@
     --muted: #9a9a9a;
     --accent: #5b9dff;
     --border: #33353d;
+    --warn: #ffb35c;
+    --warn-bg: #2e2418;
   }
 }
 
@@ -124,6 +128,20 @@ nav a.active {
   border-radius: 8px;
   padding: 0.6rem 0.5rem;
   margin-bottom: 0.5rem;
+}
+
+/* An open game that's part of a required pick the user hasn't made yet
+   (see main._games_needing_pick). */
+.game-card.needs-pick {
+  background: var(--warn-bg);
+  border-color: var(--warn);
+  box-shadow: inset 3px 0 0 var(--warn);
+}
+
+.needs-pick-tag {
+  color: var(--warn);
+  font-weight: 700;
+  margin-right: 0.35rem;
 }
 
 .game-info {
