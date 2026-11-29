@@ -239,11 +239,7 @@ def leaderboard():
             return True
         return game.season == season and week_segment(game.week) == int(segment)
 
-    # Hidden from the leaderboard only — not deleted, so this doesn't touch
-    # their account or any picks already recorded for them.
-    users = (
-        User.query.filter(User.email != "tracearbuckle@gmail.com").order_by(User.name).all()
-    )
+    users = User.query.order_by(User.name).all()
 
     games_by_week = defaultdict(list)
     for g in Game.query.order_by(Game.kickoff_at).all():
